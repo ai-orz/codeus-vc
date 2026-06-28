@@ -6,7 +6,7 @@ on:
       - '*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
@@ -40,6 +40,7 @@ jobs:
 
           echo "VSIX_FILE=$NAME-$VERSION.vsix" >> "$GITHUB_ENV"
           echo "ARTIFACT_NAME=$PUBLISHER.$NAME-$VERSION.vsix" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Compile extension
         run: npm run compile
@@ -59,3 +60,10 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: ${{ env.VSIX_FILE }}
           if-no-files-found: error
+
+      - name: Upload VSIX to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: ${{ env.VSIX_FILE }}
+          generate_release_notes: true
