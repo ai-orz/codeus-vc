@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -38,7 +38,8 @@ jobs:
             exit 1
           fi
 
-          echo "VSIX_NAME=$PUBLISHER.$NAME-$VERSION.vsix" >> "$GITHUB_ENV"
+          echo "VSIX_FILE=$NAME-$VERSION.vsix" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$PUBLISHER.$NAME-$VERSION.vsix" >> "$GITHUB_ENV"
 
       - name: Compile extension
         run: npm run compile
@@ -47,11 +48,14 @@ jobs:
         run: npm install -g @vscode/vsce
 
       - name: Package VSIX
-        run: vsce package
+        run: vsce package --out "${{ env.VSIX_FILE }}"
+
+      - name: Show packaged files
+        run: ls -la
 
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.VSIX_NAME }}
-          path: ${{ env.VSIX_NAME }}
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.VSIX_FILE }}
           if-no-files-found: error
