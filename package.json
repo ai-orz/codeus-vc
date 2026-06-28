@@ -1,0 +1,167 @@
+{
+  "name": "codeus-vc",
+  "displayName": "Codeus VC",
+  "description": "MVP VS Code inline code completion extension with direct OpenAI-compatible model access.",
+  "version": "0.0.1",
+  "publisher": "deepincode",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:codeusVc.setApiKey",
+    "onCommand:codeusVc.clearApiKey",
+    "onCommand:codeusVc.toggleInlineCompletions",
+    "onCommand:codeusVc.triggerInlineCompletion",
+    "onCommand:codeusVc.acceptInlineCompletion",
+    "onCommand:codeusVc.showLogs"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeusVc.setApiKey",
+        "title": "Codeus VC: Set API Key"
+      },
+      {
+        "command": "codeusVc.clearApiKey",
+        "title": "Codeus VC: Clear API Key"
+      },
+      {
+        "command": "codeusVc.toggleInlineCompletions",
+        "title": "Codeus VC: Toggle Inline Completions"
+      },
+      {
+        "command": "codeusVc.triggerInlineCompletion",
+        "title": "Codeus VC: Trigger Inline Completion"
+      },
+      {
+        "command": "codeusVc.acceptInlineCompletion",
+        "title": "Codeus VC: Accept Inline Completion"
+      },
+      {
+        "command": "codeusVc.showLogs",
+        "title": "Codeus VC: Show Logs"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeusVc.triggerInlineCompletion",
+        "key": "ctrl+alt+space",
+        "mac": "cmd+alt+space",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codeusVc.triggerInlineCompletion",
+          "when": "editorTextFocus && !editorReadonly",
+          "group": "navigation@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codeus VC",
+      "properties": {
+        "codeusVc.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable inline code completions."
+        },
+        "codeusVc.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "OpenAI-compatible API base URL."
+        },
+        "codeusVc.model": {
+          "type": "string",
+          "default": "gpt-4.1-mini",
+          "description": "Model name for inline completions."
+        },
+        "codeusVc.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature for completions."
+        },
+        "codeusVc.maxOutputTokens": {
+          "type": "number",
+          "default": 128,
+          "minimum": 16,
+          "maximum": 1024,
+          "description": "Maximum generated tokens per completion request."
+        },
+        "codeusVc.debounceMs": {
+          "type": "number",
+          "default": 180,
+          "minimum": 0,
+          "maximum": 1500,
+          "description": "Delay before automatic completion requests."
+        },
+        "codeusVc.prefixMaxChars": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 256,
+          "maximum": 24000,
+          "description": "Maximum prefix characters sent to the model."
+        },
+        "codeusVc.suffixMaxChars": {
+          "type": "number",
+          "default": 1200,
+          "minimum": 0,
+          "maximum": 12000,
+          "description": "Maximum suffix characters sent to the model."
+        },
+        "codeusVc.contextWindowLines": {
+          "type": "number",
+          "default": 40,
+          "minimum": 5,
+          "maximum": 200,
+          "description": "Number of surrounding lines to send as local context."
+        },
+        "codeusVc.allowedLanguages": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional language allowlist. Empty means all languages."
+        },
+        "codeusVc.multilineCompletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow multiline completion output."
+        },
+        "codeusVc.requestTimeoutMs": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Timeout for each model request in milliseconds."
+        },
+        "codeusVc.extraRequestBody": {
+          "type": "object",
+          "default": {},
+          "description": "Additional JSON fields merged into the OpenAI-compatible request body, for example provider-specific flags like disabling reasoning/thinking.",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.2"
+  }
+}
